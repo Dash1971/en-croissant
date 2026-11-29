@@ -20,7 +20,8 @@ import { ANNOTATION_INFO, isBasicAnnotation } from "@/utils/annotation";
 import { positionFromFen } from "@/utils/chessops";
 import { skipWhile, takeWhile } from "@/utils/misc";
 import { getGamePhases } from "@/utils/phase";
-import { formatScore } from "@/utils/score";
+import { formatScore, getMateZeroOutcome } from "@/utils/score";
+import { getChartEvaluation } from "./evalChartScore";
 import { type ListNode, type TreeNode, treeIteratorMainLine } from "@/utils/treeReducer";
 import classes from "./EvalChart.module.css";
 import { TreeStateContext } from "./TreeStateContext";
@@ -52,28 +53,12 @@ function EvalChart(props: EvalChartProps) {
   const goToMove = useStore(store, (s) => s.goToMove);
   const theme = useMantineTheme();
 
-  function getYValue(node: TreeNode): number | undefined {
-    if (node.score) {
-      let cp: number = node.score.value.value;
-      if (node.score.value.type === "mate") {
-        cp = node.score.value.value > 0 ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY;
-      }
-      return 2 / (1 + Math.exp(-0.004 * cp)) - 1;
-    }
-    if (node.children.length === 0) {
-      const [pos, error] = positionFromFen(node.fen);
-      if (pos) {
-        if (pos.isCheckmate()) {
-          return pos?.turn === "white" ? -1 : 1;
-        }
-        if (pos.isStalemate()) {
-          return 0;
-        }
-      }
-    }
-  }
-
   function getEvalText(node: TreeNode, type: "cp" | "wdl"): string {
+    if (node.score) {
+      const outcome = getMateZeroOutcome(node.score.value, node.fen);
+      if (outcome === "1/2-1/2") return t("Common.Stalemate");
+      if (outcome) return t("Common.Checkmate");
+    }
     if (node.score) {
       if (type === "cp") {
         return `${t("Board.Analysis.Advantage")}: ${formatScore(node.score.value)}`;
@@ -106,7 +91,7 @@ function EvalChart(props: EvalChartProps) {
     const nodes = getNodes();
     for (let i = 0; i < nodes.length; i++) {
       const currentNode = nodes[i];
-      const yValue = getYValue(currentNode.node);
+      const yValue = getChartEvaluation(currentNode.node);
       const [pos] = positionFromFen(currentNode.node.fen);
       const wdl = currentNode.node.score?.wdl;
 

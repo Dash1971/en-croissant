@@ -27,7 +27,7 @@ that receipt as validation of later maintenance commits.
 
 ## Register the upstream delta
 
-[changes.json](changes.json) records the five existing change areas, their paths,
+[changes.json](changes.json) records the fork change areas, their paths,
 purpose, upstream PR, verification and retirement condition. Keep it current in
 the same PR that changes the delta or upstream base. Shared paths may appear in
 more than one area. Separate maintenance paths are explicitly listed.

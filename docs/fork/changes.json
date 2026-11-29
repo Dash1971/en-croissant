@@ -121,6 +121,24 @@
         "Startup and manual updater regressions in both distributions; merged overlay validation; paired Cargo feature, frontend environment and overlay checks before sharing a candidate."
       ],
       "retire_when": "Only after an explicit return to upstream or a reviewed trusted fork-specific update channel; retain all guards while shipping fork-only changes."
+    },
+    {
+      "id": "terminal-mate-evaluation",
+      "rationale": "Resolve imported mate-zero evaluations from the checkmated position so a winning move is not penalized in accuracy/ACPL and the evaluation graph ends on the correct side. Preserve original PGN scores.",
+      "upstream_pr": "https://github.com/franciscoBSalgueiro/en-croissant/pull/1135",
+      "paths": [
+        "src/utils/score.ts",
+        "src/utils/chess.ts",
+        "src/utils/tests/terminalMate.test.ts",
+        "src/utils/tests/fixtures/terminal-mate-zero.pgn",
+        "src-tauri/src/lexer.rs",
+        "src/components/common/EvalChart.tsx",
+        "src/components/common/evalChartScore.ts"
+      ],
+      "validation": [
+        "Full-game PGN regression reproduces White 90.219134% / 31.54 ACPL and unchanged Black 85.781854% / 50.122449 ACPL; both-color checkmates, chart endpoints, stalemate fallback, shared tooltip outcomes, score preservation, invalid/nonterminal inputs and ordinary scores are covered. The Rust lexer regression verifies the fixture retains the final mate-zero comment after Re4#."
+      ],
+      "retire_when": "Upstream resolves mate-zero evaluations from actual positions with equivalent report, chart and PGN-preservation coverage; retire after parity verification."
     }
   ]
 }

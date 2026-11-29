@@ -129,6 +129,16 @@ mod tests {
     use super::*;
 
     #[tokio::test]
+    async fn lexer_preserves_mate_zero_evaluation() {
+        let pgn = include_str!("../../src/utils/tests/fixtures/terminal-mate-zero.pgn");
+        let tokens = lex_pgn(pgn.to_owned()).await.unwrap();
+        assert!(tokens.windows(2).any(|pair| {
+            matches!(&pair[0], Token::San(san) if san == "Re4#")
+                && matches!(&pair[1], Token::Comment(text) if text.trim() == "[%eval #0]")
+        }));
+    }
+
+    #[tokio::test]
     async fn lexer_preserves_long_comments_and_unescapes_tag_values() {
         let comment = "é".repeat(20_000);
         let pgn = format!("[Annotator \"Ana \\\"Quoted\\\" \\\\ Name\"]\n\n1. e4 {{{comment}}} *");
