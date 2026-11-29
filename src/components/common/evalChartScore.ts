@@ -7,13 +7,15 @@ export function getChartEvaluation(
 ): number | undefined {
     if (node.score) {
         const score = resolveMateScore(node.score.value, node.fen);
-        let cp = score.value;
-        if (score.type === "mate") {
-            // An unresolved zero is not evidence that Black has won.
-            if (score.value === 0) return undefined;
-            cp = score.value > 0 ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY;
+        // An unresolved zero is not evidence of a winner. Let a terminal board
+        // supply its result below, including stalemate despite a bad annotation.
+        if (score.type !== "mate" || score.value !== 0) {
+            let cp = score.value;
+            if (score.type === "mate") {
+                cp = score.value > 0 ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY;
+            }
+            return 2 / (1 + Math.exp(-0.004 * cp)) - 1;
         }
-        return 2 / (1 + Math.exp(-0.004 * cp)) - 1;
     }
     if (node.children.length === 0) {
         const [pos] = positionFromFen(node.fen);

@@ -20,7 +20,7 @@ import { ANNOTATION_INFO, isBasicAnnotation } from "@/utils/annotation";
 import { positionFromFen } from "@/utils/chessops";
 import { skipWhile, takeWhile } from "@/utils/misc";
 import { getGamePhases } from "@/utils/phase";
-import { formatScore } from "@/utils/score";
+import { formatScore, getMateZeroOutcome } from "@/utils/score";
 import { getChartEvaluation } from "./evalChartScore";
 import { type ListNode, type TreeNode, treeIteratorMainLine } from "@/utils/treeReducer";
 import classes from "./EvalChart.module.css";
@@ -54,9 +54,10 @@ function EvalChart(props: EvalChartProps) {
   const theme = useMantineTheme();
 
   function getEvalText(node: TreeNode, type: "cp" | "wdl"): string {
-    if (node.score?.value.type === "mate" && node.score.value.value === 0) {
-      const [pos] = positionFromFen(node.fen);
-      if (pos?.isCheckmate()) return t("Common.Checkmate");
+    if (node.score) {
+      const outcome = getMateZeroOutcome(node.score.value, node.fen);
+      if (outcome === "1/2-1/2") return t("Common.Stalemate");
+      if (outcome) return t("Common.Checkmate");
     }
     if (node.score) {
       if (type === "cp") {

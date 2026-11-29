@@ -1,7 +1,7 @@
 import { minMax } from "@tiptap/react";
 import type { Color } from "chessops";
 import { match } from "ts-pattern";
-import type { BestMoves, Score, ScoreValue } from "@/bindings";
+import type { BestMoves, Outcome, Score, ScoreValue } from "@/bindings";
 import type { Annotation } from "./annotation";
 import { positionFromFen } from "./chessops";
 
@@ -36,14 +36,23 @@ export function getWinChance(centipawns: number) {
     return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * centipawns)) - 1);
 }
 
+// A mate-zero annotation needs board context, and may contradict a drawn board.
+export function getMateZeroOutcome(score: ScoreValue, fen: string): Outcome | undefined {
+    if (score.type !== "mate" || score.value !== 0) return undefined;
+    const [position] = positionFromFen(fen);
+    if (position?.isCheckmate()) return position.turn === "white" ? "0-1" : "1-0";
+    if (position?.isStalemate()) return "1/2-1/2";
+    return undefined;
+}
+
 // Mate zero has no sign. Resolve its winner from the actual position, without
 // changing the stored score (which must still round-trip as [%eval #0]). The
 // signed sentinel is only for consumers that normalize mate scores by sign.
 export function resolveMateScore(score: ScoreValue, fen: string): ScoreValue {
-    if (score.type !== "mate" || score.value !== 0) return score;
-    const [position] = positionFromFen(fen);
-    if (!position?.isCheckmate()) return score;
-    return { type: "mate", value: position.turn === "white" ? -1 : 1 };
+    const outcome = getMateZeroOutcome(score, fen);
+    if (outcome === "1-0") return { type: "mate", value: 1 };
+    if (outcome === "0-1") return { type: "mate", value: -1 };
+    return score;
 }
 
 export function normalizeScore(score: ScoreValue, color: Color): number {

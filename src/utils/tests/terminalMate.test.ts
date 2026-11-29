@@ -1,7 +1,7 @@
 import pgn from "./fixtures/terminal-mate-zero.pgn?raw";
 import { INITIAL_FEN } from "chessops/fen";
 import { getChartEvaluation } from "@/components/common/evalChartScore";
-import { resolveMateScore } from "../score";
+import { getMateZeroOutcome, resolveMateScore } from "../score";
 import { parsePgn } from "chessops/pgn";
 import { expect, test } from "vitest";
 import type { Token } from "@/bindings";
@@ -10,6 +10,7 @@ import { positionFromFen } from "../chessops";
 import { treeIteratorMainLine } from "../treeReducer";
 
 // Exercise the frontend PGN importer without requiring Tauri's lexer process.
+// Rust tokenization is covered separately in lexer_preserves_mate_zero_evaluation.
 function importMainline(pgn: string) {
     const game = parsePgn(pgn)[0];
     const tokens: Token[] = [];
@@ -71,20 +72,29 @@ test.each([
     const score = { value: { type: "mate" as const, value: 0 }, wdl: null };
     expect(getChartEvaluation({ score, fen, children: [] })).toBe(winner);
     expect(getChartEvaluation({ score: null, fen, children: [] })).toBe(winner);
+    expect(getMateZeroOutcome(score.value, fen)).toBe(winner === 1 ? "1-0" : "0-1");
     expect(score.value.value).toBe(0);
 });
 
 test("mate zero is resolved only for an actual checkmate", () => {
     const zero = { type: "mate" as const, value: 0 };
-    for (const fen of [INITIAL_FEN, "invalid", "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1"]) {
+    for (const fen of [INITIAL_FEN, "invalid"]) {
         expect(resolveMateScore(zero, fen)).toBe(zero);
+        expect(getMateZeroOutcome(zero, fen)).toBeUndefined();
         expect(
             getChartEvaluation({ score: { value: zero, wdl: null }, fen, children: [] }),
         ).toBeUndefined();
     }
-    expect(
-        getChartEvaluation({ score: null, fen: "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1", children: [] }),
-    ).toBe(0);
+});
+
+test("a stalemate overrides a contradictory mate-zero annotation in the chart", () => {
+    const fen = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
+    const zero = { type: "mate" as const, value: 0 };
+    expect(positionFromFen(fen)[0]?.isStalemate()).toBe(true);
+    expect(getMateZeroOutcome(zero, fen)).toBe("1/2-1/2");
+    expect(resolveMateScore(zero, fen)).toBe(zero);
+    expect(getChartEvaluation({ score: { value: zero, wdl: null }, fen, children: [] })).toBe(0);
+    expect(getChartEvaluation({ score: null, fen, children: [] })).toBe(0);
 });
 
 test("ordinary scores and nonzero mate distances are unchanged", () => {
@@ -95,6 +105,7 @@ test("ordinary scores and nonzero mate distances are unchanged", () => {
         { type: "mate", value: -4 },
     ] as const) {
         expect(resolveMateScore(score, INITIAL_FEN)).toBe(score);
+        expect(getMateZeroOutcome(score, INITIAL_FEN)).toBeUndefined();
     }
     expect(
         getChartEvaluation({
