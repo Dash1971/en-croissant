@@ -39,6 +39,11 @@ provides equivalent behavior, test parity and retire the redundant fork change.
 
 ## Upstream updates
 
+The dated [upstream status review](upstream-status.md) records PR acceptance,
+remaining fork differences and the latest integration assessment. The register
+keeps PR status separate from the integrated upstream base: an upstream merge
+does not by itself advance the maintained application or retire its tests.
+
 Review drift weekly, then consider stable upstream releases and urgent fixes.
 The report is read-only: it must identify its source revisions and errors rather
 than claim zero changes/conflicts after a failed fetch or comparison. It must

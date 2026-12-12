@@ -35,7 +35,11 @@
       "validation": [
         "Arrow helper and renderer tests; real 2/3/4-color and secondary Stockfish candidate checks."
       ],
-      "retire_when": "Upstream provides equivalent tested agreement rendering; remove the custom implementation after parity review."
+      "retire_when": "Upstream provides equivalent tested agreement rendering; remove the custom implementation after parity review.",
+      "upstream_status": {
+        "state": "open",
+        "checked_on": "2026-12-12"
+      }
     },
     {
       "id": "post-puzzle-engine-review",
@@ -53,7 +57,11 @@
       "validation": [
         "Puzzle component and engine-toggle regressions; completion, review, stepping back and Continue Training in an isolated profile."
       ],
-      "retire_when": "Upstream provides equivalent same-board review and remembered selections; remove only after native workflow parity checks."
+      "retire_when": "Upstream provides equivalent same-board review and remembered selections; remove only after native workflow parity checks.",
+      "upstream_status": {
+        "state": "open",
+        "checked_on": "2026-12-12"
+      }
     },
     {
       "id": "pgn-metadata-and-autosave",
@@ -74,7 +82,11 @@
       "validation": [
         "Metadata and autosave regressions; migration/save/reopen against copies; compare original hashes."
       ],
-      "retire_when": "Upstream preserves the same metadata and latest-edit guarantees; verify copy-based round trips before retiring."
+      "retire_when": "Upstream preserves the same metadata and latest-edit guarantees; verify copy-based round trips before retiring.",
+      "upstream_status": {
+        "state": "open",
+        "checked_on": "2026-12-12"
+      }
     },
     {
       "id": "legacy-puzzle-preservation",
@@ -84,7 +96,14 @@
       "validation": [
         "Legacy fixture remains byte-identical and absent from the supported list; supported puzzle discovery remains usable."
       ],
-      "retire_when": "Upstream discovery preserves unsupported files or supplies a verified non-destructive migration with equivalent tests."
+      "retire_when": "Upstream discovery preserves unsupported files or supplies a verified non-destructive migration with equivalent tests.",
+      "upstream_status": {
+        "state": "merged",
+        "checked_on": "2026-12-12",
+        "merged_at": "2026-12-12T00:05:21Z",
+        "merge_commit": "b112e69294e7514d41da98b45d1b594a22138342",
+        "integration_note": "Behavior merged upstream; retain the fork comments and two native discovery regressions until upstream integration and parity review."
+      }
     },
     {
       "id": "analysis-engine-lifecycle",
@@ -102,7 +121,11 @@
       "validation": [
         "Ten Unix lifecycle regressions, including delayed readiness and owned worker cleanup; real two-Maia cold-start/navigation and close/quit sampling."
       ],
-      "retire_when": "Upstream prevents duplicate pending startup, late resurrection and worker leaks with equivalent per-ID/per-tab and native lifecycle coverage."
+      "retire_when": "Upstream prevents duplicate pending startup, late resurrection and worker leaks with equivalent per-ID/per-tab and native lifecycle coverage.",
+      "upstream_status": {
+        "state": "open",
+        "checked_on": "2026-12-12"
+      }
     },
     {
       "id": "maintained-distribution-updates",
@@ -138,7 +161,14 @@
       "validation": [
         "Full-game PGN regression reproduces White 90.219134% / 31.54 ACPL and unchanged Black 85.781854% / 50.122449 ACPL; both-color checkmates, chart endpoints, stalemate fallback, shared tooltip outcomes, score preservation, invalid/nonterminal inputs and ordinary scores are covered. The Rust lexer regression verifies the fixture retains the final mate-zero comment after Re4#."
       ],
-      "retire_when": "Upstream resolves mate-zero evaluations from actual positions with equivalent report, chart and PGN-preservation coverage; retire after parity verification."
+      "retire_when": "Upstream resolves mate-zero evaluations from actual positions with equivalent report, chart and PGN-preservation coverage; retire after parity verification.",
+      "upstream_status": {
+        "state": "merged",
+        "checked_on": "2026-12-12",
+        "merged_at": "2026-12-12T00:24:04Z",
+        "merge_commit": "0cfc14b9701f774417f0c56ccf94711b0bdc7c35",
+        "integration_note": "Core report/chart fix merged upstream; retain fork stalemate fallback, shared outcome tooltip handling and extra frontend/Rust lexer regressions until parity review."
+      }
     }
   ]
 }
